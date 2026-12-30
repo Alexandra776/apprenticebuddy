@@ -52,18 +52,16 @@ app/
   templates/ static/ Jinja2 pages and CSS
 tests/               validator, service and route tests
 ```
-Layers: routes -> services -> repositories -> database. Services receive repositories
-through their constructors, so they can be tested without Flask.
+
 
 ## Deploy to Render
-1. Push this folder to a GitHub repository.
-2. On render.com choose New > Web Service, connect the repo.
-3. Build command: `pip install -r requirements.txt`
+1. On render.com choose New > Web Service, connect the apprenticebuddy repo.
+2. Build command: `pip install -r requirements.txt`
    Start command: `gunicorn "app:create_app()" --bind 0.0.0.0:$PORT --workers 2`
-4. Environment variables: `SECRET_KEY` (long random string), `SESSION_COOKIE_SECURE=1`.
-5. Free web services use temporary storage, so the SQLite file resets when the service
+3. Environment variables: `SECRET_KEY` (long random string), `SESSION_COOKIE_SECURE=1`.
+4. Free web services use temporary storage, so the SQLite file resets when the service
    restarts or redeploys. The app re-seeds demo data automatically (`AUTO_SEED=1`),
-   which is fine for marking. Check Render's current free-tier terms before submitting.
+
 
 ## Configuration
 `SECRET_KEY`, `DATABASE_PATH`, `LOG_DIR`, `LOG_TO_FILE`, `AUTO_SEED`, `OTJ_TARGET_HOURS`
