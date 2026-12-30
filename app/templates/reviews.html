@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}My reviews{% endblock %}
+{% block content %}
+<h1>Reviews from your mentor</h1>
+{% for r in reviews %}
+  <article class="panel">
+    <h2>{{ r.review_date }} <span class="muted">from {{ r.mentor_name or 'a former mentor' }}</span></h2>
+    <p><strong>Rating: {{ r.rating }}/5</strong></p>
+    <p>{{ r.comments }}</p>
+  </article>
+{% else %}
+  <p class="empty">You have no reviews yet.</p>
+{% endfor %}
+{% endblock %}

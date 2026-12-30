@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, field, select %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Create your account</h1>
+  <p class="muted">Registration is for apprentices. An administrator assigns mentor and admin roles.</p>
+  <form method="post" novalidate>
+    {{ csrf() }}
+    {{ field("Full name", "name", values, errors, attrs='maxlength="80" autocomplete="name"') }}
+    {{ field("Email address", "email", values, errors, type="email", attrs='maxlength="120" autocomplete="email"') }}
+    {{ field("Password", "password", values, errors, type="password", help="At least 8 characters, with a letter and a number.", attrs='autocomplete="new-password"') }}
+    {{ field("Confirm password", "confirm_password", values, errors, type="password", attrs='autocomplete="new-password"') }}
+    {{ select("Your mentor (optional)", "mentor_id", values, errors, mentor_options, blank="No mentor yet") }}
+    <button type="submit" class="btn">Create account</button>
+  </form>
+  <p class="muted">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a>.</p>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, field, textarea, select %}
+{% block title %}Review {{ apprentice.name }}{% endblock %}
+{% block content %}
+<section class="narrow wide">
+  <h1>Review for {{ apprentice.name }}</h1>
+  <form method="post" novalidate>
+    {{ csrf() }}
+    {{ field("Review date", "review_date", values, errors, type="date", attrs='max="' ~ today ~ '"') }}
+    {{ select("Rating", "rating", values, errors, [(5, "5 - Excellent"), (4, "4 - Good"), (3, "3 - Satisfactory"), (2, "2 - Needs improvement"), (1, "1 - Concern")], blank="Choose a rating") }}
+    {{ textarea("Feedback", "comments", values, errors, help="10 to 1000 characters. Be specific about what to keep doing and what to change.", rows=6, maxlength=1000) }}
+    <button type="submit" class="btn">Save review</button>
+    <a href="{{ url_for('mentor.mentee', apprentice_id=apprentice.id) }}">Cancel</a>
+  </form>
+</section>
+{% endblock %}

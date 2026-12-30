@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, field, select %}
+{% block title %}Edit {{ target.name }}{% endblock %}
+{% block content %}
+<section class="narrow wide">
+  <h1>Edit {{ target.name }}</h1>
+  <p class="muted">{{ target.email }}</p>
+  <form method="post" novalidate>
+    {{ csrf() }}
+    {{ field("Full name", "name", values, errors, attrs='maxlength="80"') }}
+    {{ select("Role", "role", values, errors, roles|zip_pairs) }}
+    {{ select("Mentor (apprentices only)", "mentor_id", values, errors, mentors|mentor_pairs, blank="No mentor") }}
+    <button type="submit" class="btn">Save changes</button>
+    <a href="{{ url_for('admin.users') }}">Cancel</a>
+  </form>
+</section>
+{% endblock %}

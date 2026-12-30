@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}KSB library{% endblock %}
+{% block content %}
+<h1>Knowledge, skills and behaviours</h1>
+<p class="muted">Simplified, fictional descriptors for this demonstration.</p>
+<table>
+  <thead><tr><th scope="col">Code</th><th scope="col">Description</th><th scope="col">Category</th></tr></thead>
+  <tbody>
+  {% for k in ksbs %}
+    <tr><td><span class="tag">{{ k.code }}</span></td><td>{{ k.title }}</td><td>{{ k.category }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

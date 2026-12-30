@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import progress, ksb_tags %}
+{% block title %}{{ apprentice.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ apprentice.name }}</h1>
+  <p><a class="btn" href="{{ url_for('mentor.review', apprentice_id=apprentice.id) }}">Write review</a></p>
+</div>
+
+<section class="panel">
+  <h2>Progress</h2>
+  <p class="big">{{ '%g'|format(summary.total_hours) }} <span class="muted">of {{ '%g'|format(summary.target_hours) }} hours</span></p>
+  {{ progress(summary.percent, "Off-the-job hours completed") }}
+  <p class="muted">{{ summary.covered_count }} of {{ summary.ksb_total }} KSBs have evidence.</p>
+</section>
+
+<section class="panel">
+  <h2>Reviews</h2>
+  {% for r in reviews %}
+    <p><strong>{{ r.review_date }}, {{ r.rating }}/5.</strong> {{ r.comments }}</p>
+  {% else %}
+    <p class="empty">No reviews written yet.</p>
+  {% endfor %}
+</section>
+
+<section class="panel">
+  <h2>Log entries</h2>
+  {% if result.entries %}
+  <table>
+    <thead><tr><th scope="col">Date</th><th scope="col">Activity</th><th scope="col" class="num">Hours</th><th scope="col">KSBs</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody>
+    {% for e in result.entries %}
+      <tr><td>{{ e.entry_date }}</td><td>{{ e.activity_type }}</td><td class="num">{{ '%g'|format(e.hours) }}</td>
+          <td>{{ ksb_tags(e.ksbs) }}</td><td><a href="{{ url_for('logs.detail', entry_id=e.id) }}">View</a></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <nav class="pager" aria-label="Pagination">
+    {% if result.page > 1 %}<a href="{{ url_for('mentor.mentee', apprentice_id=apprentice.id, page=result.page - 1) }}">Previous</a>{% endif %}
+    <span>Page {{ result.page }} of {{ result.pages }}</span>
+    {% if result.page < result.pages %}<a href="{{ url_for('mentor.mentee', apprentice_id=apprentice.id, page=result.page + 1) }}">Next</a>{% endif %}
+  </nav>
+  {% else %}
+    <p class="empty">This apprentice has not logged anything yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

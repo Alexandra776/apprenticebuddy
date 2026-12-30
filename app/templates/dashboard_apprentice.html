@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "_macros.html" import progress, ksb_tags %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Hello, {{ g.user.name.split()[0] }}</h1>
+
+<section class="panel hours">
+  <h2>Off-the-job hours</h2>
+  <p class="big">{{ '%g'|format(summary.total_hours) }} <span class="muted">of {{ '%g'|format(summary.target_hours) }} hours</span></p>
+  {{ progress(summary.percent, "Off-the-job hours completed") }}
+  <p class="muted">{{ summary.percent }}% of your target. <a href="{{ url_for('logs.create') }}">Add an entry</a></p>
+</section>
+
+<div class="grid-2">
+  <section class="panel">
+    <h2>KSB coverage</h2>
+    <p class="muted">{{ summary.covered_count }} of {{ summary.ksb_total }} KSBs have evidence.</p>
+    {{ progress((summary.covered_count / summary.ksb_total * 100)|round|int if summary.ksb_total else 0, "KSB coverage") }}
+    <ul class="plain">
+      {% for k in summary.coverage %}
+        <li>
+          <span class="tag{% if not k.entry_count %} tag-empty{% endif %}">{{ k.code }}</span>
+          {{ k.title }}
+          <span class="muted">{% if k.entry_count %}({{ k.entry_count }} {{ 'entry' if k.entry_count == 1 else 'entries' }}){% else %}(no evidence yet){% endif %}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>Hours by activity</h2>
+    {% if summary.by_type %}
+    <table>
+      <thead><tr><th scope="col">Activity</th><th scope="col" class="num">Hours</th><th scope="col" class="num">Entries</th></tr></thead>
+      <tbody>
+      {% for row in summary.by_type %}
+        <tr><td>{{ row.activity_type }}</td><td class="num">{{ '%g'|format(row.hours) }}</td><td class="num">{{ row.entries }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="empty">No entries yet. <a href="{{ url_for('logs.create') }}">Log your first activity</a>.</p>
+    {% endif %}
+
+    <h2>Latest review</h2>
+    {% if summary.latest_review %}
+      <p><strong>{{ summary.latest_review.rating }}/5</strong> from {{ summary.latest_review.mentor_name or 'a former mentor' }} on {{ summary.latest_review.review_date }}</p>
+      <p>{{ summary.latest_review.comments }}</p>
+    {% else %}
+      <p class="empty">No reviews yet.{% if not g.user.mentor_id %} You have no mentor assigned. Ask an administrator to assign one.{% endif %}</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="panel">
+  <h2>Recent entries</h2>
+  {% if summary.recent %}
+  <table>
+    <thead><tr><th scope="col">Date</th><th scope="col">Activity</th><th scope="col" class="num">Hours</th><th scope="col">KSBs</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody>
+    {% for e in summary.recent %}
+      <tr>
+        <td>{{ e.entry_date }}</td><td>{{ e.activity_type }}</td><td class="num">{{ '%g'|format(e.hours) }}</td>
+        <td>{{ ksb_tags(e.ksbs) }}</td>
+        <td><a href="{{ url_for('logs.detail', entry_id=e.id) }}">View</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="empty">Nothing logged yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

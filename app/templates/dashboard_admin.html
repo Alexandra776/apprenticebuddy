@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Administration</h1>
+<dl class="stats">
+  <div><dt>Apprentices</dt><dd>{{ summary.apprentices }}</dd></div>
+  <div><dt>Mentors</dt><dd>{{ summary.mentors }}</dd></div>
+  <div><dt>Admins</dt><dd>{{ summary.admins }}</dd></div>
+  <div><dt>Log entries</dt><dd>{{ summary.entries }}</dd></div>
+  <div><dt>Hours logged</dt><dd>{{ '%g'|format(summary.hours) }}</dd></div>
+</dl>
+
+<section class="panel">
+  <h2>Apprentices without a mentor</h2>
+  {% if summary.unassigned %}
+  <ul class="plain">
+    {% for u in summary.unassigned %}
+      <li>{{ u.name }} <a href="{{ url_for('admin.edit_user', user_id=u.id) }}">Assign a mentor</a></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+    <p class="empty">Every apprentice has a mentor.</p>
+  {% endif %}
+  <p><a href="{{ url_for('admin.users') }}">Manage all users</a></p>
+</section>
+{% endblock %}

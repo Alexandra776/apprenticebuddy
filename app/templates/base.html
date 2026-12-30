@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Apprentice Buddy{% endblock %} | Apprentice Buddy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('main.index') }}">Apprentice Buddy</a>
+    <nav aria-label="Main">
+      {% if g.user %}
+        <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+        {% if g.user.role == 'apprentice' %}
+          <a href="{{ url_for('logs.list_logs') }}">My log</a>
+          <a href="{{ url_for('logs.create') }}">Add entry</a>
+          <a href="{{ url_for('main.my_reviews') }}">Reviews</a>
+        {% elif g.user.role == 'admin' %}
+          <a href="{{ url_for('admin.users') }}">Users</a>
+        {% endif %}
+        <a href="{{ url_for('main.ksb_library') }}">KSBs</a>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+          {% from '_macros.html' import csrf %}{{ csrf() }}
+          <button type="submit" class="link-button">Log out ({{ g.user.name.split()[0] }})</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Log in</a>
+        <a href="{{ url_for('auth.register') }}">Register</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main id="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">Apprentice Buddy is a coursework demonstration. All data is fictional.</footer>
+</body>
+</html>
